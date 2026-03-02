@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<title>CRUD Usuários</title>
+
+<style>
+body {
+  font-family: Arial, sans-serif;
+  background: linear-gradient(135deg, #667eea, #764ba2);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+  margin: 0;
+}
+
+.container {
+  background: white;
+  padding: 30px;
+  border-radius: 15px;
+  width: 400px;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+}
+
+h2 {
+  text-align: center;
+  margin-bottom: 20px;
+}
+
+input {
+  width: 100%;
+  padding: 10px;
+  margin-bottom: 15px;
+  border-radius: 8px;
+  border: 1px solid #ccc;
+  outline: none;
+  transition: 0.3s;
+}
+
+input:focus {
+  border-color: #764ba2;
+}
+
+button {
+  width: 100%;
+  padding: 10px;
+  border: none;
+  border-radius: 8px;
+  background: #667eea;
+  color: white;
+  font-weight: bold;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+button:hover {
+  background: #5563c1;
+}
+
+.lista {
+  margin-top: 20px;
+  max-height: 200px;
+  overflow-y: auto;
+}
+
+.usuario {
+  background: #f4f4f4;
+  padding: 8px;
+  border-radius: 8px;
+  margin-bottom: 8px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.usuario button {
+  background: #ff4d4d;
+  width: auto;
+  padding: 5px 10px;
+  font-size: 12px;
+}
+
+.usuario button:hover {
+  background: #cc0000;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+  <h2>Cadastro de Usuário</h2>
+
+  <form id="form">
+    <input type="text" name="nome" placeholder="Nome" required>
+    <input type="email" name="email" placeholder="Email" required>
+    <input type="text" name="telefone" placeholder="Telefone">
+    <button type="submit">Cadastrar</button>
+  </form>
+
+  <div class="lista" id="lista"></div>
+</div>
+
+<script>
+document.getElementById("form").addEventListener("submit", async function(e){
+  e.preventDefault();
+
+  const formData = new FormData(this);
+
+  await fetch("/usuarios", {
+    method: "POST",
+    body: new URLSearchParams(formData)
+  });
+
+  this.reset();
+  listarUsuarios();
+});
+
+async function listarUsuarios() {
+  const response = await fetch("/usuarios");
+  const usuarios = await response.json();
+
+  const lista = document.getElementById("lista");
+  lista.innerHTML = "";
+
+  usuarios.forEach(u => {
+    lista.innerHTML += `
+      <div class="usuario">
+        <span>${u.nome}</span>
+        <button onclick="excluir('${u._id}')">Excluir</button>
+      </div>
+    `;
+  });
+}
+
+async function excluir(id) {
+  if(confirm("Tem certeza que deseja excluir?")) {
+    await fetch("/usuarios/" + id, {
+      method: "DELETE"
+    });
+    listarUsuarios();
+  }
+}
+</script>
+
+</body>
+</html>
